@@ -12,15 +12,6 @@
     <PackageTags>abp;blob;blob-management;blob-storing;file-library;multi-tenant;aspnetcore</PackageTags>
   </PropertyGroup>
 
-  <!-- Blob Management has no stable release until it is complete (owner decision, 2026-11-10): its packages are not packable
-       by default, so a stable release produces none of them. Pre-releases opt in (release.yml packs with
-       -p:PackBlobManagement=true on the pre-release channel, owner decision 2026-11-19), which puts them on GitHub Packages for
-       this org's own projects; CI opts in too, to keep verifying how they pack. To release it stable: delete this group and
-       the two opt-ins (see blob-management/dev-docs/drive-decision.md). -->
-  <PropertyGroup Condition="'$(PackBlobManagement)' != 'true'">
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-
   <!-- Each module keeps its OWN README.md as the packed PackageReadmeFile, deliberately: the root
        README.md is a monorepo landing page, and packing it into every package would put the sibling
        module's documentation on this module's NuGet page. CONTRIBUTING/SECURITY/CHANGELOG/LICENSE

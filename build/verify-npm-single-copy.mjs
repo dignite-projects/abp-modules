@@ -73,6 +73,7 @@ const packages = [
   '@dignite/ng.notification-center',
   '@dignite/ng.flex-fields',
   '@dignite/ng.flex-fields-ckeditor',
+  '@dignite/ng.blob-management',
 ];
 
 const tempRoot = mkdtempSync(join(tmpdir(), 'dignite-npm-single-copy-'));

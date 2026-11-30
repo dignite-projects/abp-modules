@@ -1,10 +1,10 @@
-# Release workflow. The NuGet version in Directory.Build.props and the npm versions in all three
+# Release workflow. The NuGet version in Directory.Build.props and the npm versions in all four
 # Angular library package.json files are kept in lockstep; a pushed v* tag must match all four,
 # but tags do not drive the number.
 #
 # Only stable releases are public. A stable version on a v* tag goes to NuGet.org through Trusted
 # Publishing (GitHub OIDC -> short-lived API key) and to npm through npm Trusted Publishing (OIDC)
-# too - no long-lived NPM_TOKEN secret - under the `latest` dist-tag. Each of the three npm packages
+# too - no long-lived NPM_TOKEN secret - under the `latest` dist-tag. Each of the four npm packages
 # has its own Trusted Publisher configured on npmjs.com, scoped to this repo and this workflow file.
 #
 # Pre-releases (-rc.N, -preview.N), tagged or dispatched, go to GitHub Packages only, for this org's
@@ -170,16 +170,13 @@ jobs:
       - name: Run BlobManagement (MongoDB) tests
         run: dotnet test blob-management/test/Dignite.Abp.BlobManagement.MongoDB.Tests/Dignite.Abp.BlobManagement.MongoDB.Tests.csproj --no-build --configuration Release --verbosity normal
 
-      # Projects with IsPackable=false (the demo hosts + test projects) are skipped automatically. BlobManagement's packages
-      # are packed for pre-releases only (-p:PackBlobManagement), so this org's projects can build against it from GitHub
-      # Packages while a stable release still leaves it out (blob-management/Directory.Build.props).
+      # Projects with IsPackable=false (the demo hosts + test projects) are skipped automatically.
       # Every packable project in the aggregate solution is produced - deliberately not counted here, a
       # number in this comment had already drifted (it said 33 while 38 were being packed).
       - name: Pack NuGet packages
-        run: dotnet pack Dignite.Abp.Modules.slnx --no-build --configuration Release -o ./artifacts -p:PackBlobManagement=${{ steps.channel.outputs.channel == 'prerelease' }}
+        run: dotnet pack Dignite.Abp.Modules.slnx --no-build --configuration Release -o ./artifacts
 
       - name: Smoke-test blob-management NuGet packages
-        if: steps.channel.outputs.channel == 'prerelease'
         shell: pwsh
         run: ./build/smoke-test-nuget-packages.ps1 ./artifacts '${{ steps.version.outputs.version }}' -Module blob-management
 
@@ -286,7 +283,36 @@ jobs:
           npm pack ./dist/flex-fields-ckeditor --pack-destination ../../artifacts/npm/flex-fields-ckeditor
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # The real pre-publish gate for issue #211: installs the three tarballs the pack steps above
+      # --- blob-management Angular ---
+      - name: Install blob-management Angular dependencies
+        working-directory: blob-management/angular
+        run: yarn install --frozen-lockfile
+
+      - name: Build blob-management Angular library
+        working-directory: blob-management/angular
+        run: yarn build:lib
+
+      - name: Check blob-management Angular package dependencies
+        run: node ./build/check-angular-package-deps.mjs blob-management/angular/dist/blob-management
+
+      - name: Pack blob-management Angular library
+        shell: pwsh
+        working-directory: blob-management/angular
+        run: |
+          New-Item -ItemType Directory -Force ../../artifacts/npm/blob-management | Out-Null
+          npm pack ./dist/blob-management --pack-destination ../../artifacts/npm/blob-management
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke-test blob-management Angular package
+        shell: pwsh
+        run: |
+          $tarballs = @(Get-ChildItem ./artifacts/npm/blob-management/*.tgz)
+          if ($tarballs.Count -ne 1) {
+            throw "Expected one blob-management Angular package tarball, found $($tarballs.Count)."
+          }
+          node ./blob-management/.github/scripts/smoke-test-angular-package.mjs $tarballs[0].FullName '${{ steps.version.outputs.version }}'
+
+      # The real pre-publish gate for issue #211: installs the four tarballs the pack steps above
       # just produced with Yarn Classic, using `file:` dependencies so each package's transitive
       # `@dignite/*` edges get resolved the same way they would against a registry - a `file:`
       # dependency's version comes from the tarball's own package.json, and Yarn Classic decides
@@ -300,45 +326,6 @@ jobs:
         shell: bash
         run: node ./build/verify-npm-single-copy.mjs packed ./artifacts/npm
 
-      # --- blob-management Angular (pre-releases only) ---
-      # Like its NuGet packages (-p:PackBlobManagement above), @dignite/ng.blob-management goes out with pre-releases
-      # only, to GitHub Packages, so this org's hosts can install it before the module's first stable release. Packed
-      # under artifacts/npm-prerelease/, not artifacts/npm/: the single-copy check above and the npmjs publish below
-      # cover the stable set, and the package depends on no sibling, so there is no copy of anything to duplicate.
-      # ci.yml lints and tests it on every pull request.
-      - name: Install blob-management Angular dependencies
-        if: steps.channel.outputs.channel == 'prerelease'
-        working-directory: blob-management/angular
-        run: yarn install --frozen-lockfile
-
-      - name: Build blob-management Angular library
-        if: steps.channel.outputs.channel == 'prerelease'
-        working-directory: blob-management/angular
-        run: yarn build:lib
-
-      - name: Check blob-management Angular package dependencies
-        if: steps.channel.outputs.channel == 'prerelease'
-        run: node ./build/check-angular-package-deps.mjs blob-management/angular/dist/blob-management
-
-      - name: Pack blob-management Angular library
-        if: steps.channel.outputs.channel == 'prerelease'
-        shell: pwsh
-        working-directory: blob-management/angular
-        run: |
-          New-Item -ItemType Directory -Force ../../artifacts/npm-prerelease/blob-management | Out-Null
-          npm pack ./dist/blob-management --pack-destination ../../artifacts/npm-prerelease/blob-management
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Smoke-test blob-management Angular package
-        if: steps.channel.outputs.channel == 'prerelease'
-        shell: pwsh
-        run: |
-          $tarballs = @(Get-ChildItem ./artifacts/npm-prerelease/blob-management/*.tgz)
-          if ($tarballs.Count -ne 1) {
-            throw "Expected one blob-management Angular package tarball, found $($tarballs.Count)."
-          }
-          node ./blob-management/.github/scripts/smoke-test-angular-package.mjs $tarballs[0].FullName '${{ steps.version.outputs.version }}'
-
       - name: Upload release packages
         uses: actions/upload-artifact@v7
         with:
@@ -347,7 +334,6 @@ jobs:
             artifacts/*.nupkg
             artifacts/*.snupkg
             artifacts/npm/**/*.tgz
-            artifacts/npm-prerelease/**/*.tgz
           if-no-files-found: error
 
       # registry-url lives here, not on the earlier Setup Node.js step - see the comment there. No
@@ -390,8 +376,8 @@ jobs:
           gh_packages_npmrc="$(mktemp)"
           echo "@dignite-projects:registry=https://npm.pkg.github.com" >> "$gh_packages_npmrc"
           echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> "$gh_packages_npmrc"
-          # blob-management last: it is packed for pre-releases only, under npm-prerelease/.
-          for dir in npm/notifications npm/flex-fields npm/flex-fields-ckeditor npm-prerelease/blob-management; do
+          # blob-management last: it depends on no sibling, so its order does not matter.
+          for dir in npm/notifications npm/flex-fields npm/flex-fields-ckeditor npm/blob-management; do
             tarball=$(ls ./artifacts/"$dir"/*.tgz)
             workdir=$(mktemp -d)
             tar -xzf "$tarball" -C "$workdir"
@@ -474,6 +460,10 @@ jobs:
             --access public \
             --tag latest \
             --provenance
+          npm publish ./artifacts/npm/blob-management/*.tgz \
+            --access public \
+            --tag latest \
+            --provenance
 
       # The real gate for issue #211 is "Verify packed Angular packages install as a single copy
       # each", earlier in this job, before either registry was touched. This step is the lighter
@@ -529,4 +519,3 @@ jobs:
             artifacts/*.nupkg
             artifacts/*.snupkg
             artifacts/npm/**/*.tgz
-            artifacts/npm-prerelease/**/*.tgz

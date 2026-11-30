@@ -207,9 +207,9 @@ so its token, by the name it installs the package under: for `"@dignite/ng.x": "
 that is `@dignite`, mapped to npmjs, so the GitHub Packages tarball is requested without the token and
 answered `401`. It shows only on a cold cache (a CI runner), never on a machine that has the tarball
 cached. A Yarn Classic consumer of a package with no `@dignite/*` sibling dependency - such as
-`@dignite-projects/ng.blob-management`, which pre-releases carry while Blob Management has no stable
-release - depends on it under its own name (`"@dignite-projects/ng.blob-management": "10.7.7-preview.2"`)
-and imports it by that name until the stable release. Put the token in the user-level `.npmrc`
+`@dignite-projects/ng.blob-management`, before Blob Management had a stable release (`10.7.8`) - depends
+on it under its own name (`"@dignite-projects/ng.blob-management": "10.7.7-preview.2"`)
+and imports it by that name until it moves to the stable `@dignite/ng.blob-management`. Put the token in the user-level `.npmrc`
 (`//npm.pkg.github.com/:_authToken=…`), not in a committed one: Yarn Classic fails every command when a
 `${VAR}` placeholder in a project `.npmrc` is unset.
 
