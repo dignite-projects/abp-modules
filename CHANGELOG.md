@@ -16,6 +16,8 @@ so it stays clear which part of the repository actually moved.
 
 ## [Unreleased]
 
+## [10.7.7] - 2026-11-30
+
 ### Added
 
 - **blob-management:** pre-releases now carry the Blob Management packages, so this org's projects can build against them
