@@ -21,12 +21,13 @@ so it stays clear which part of the repository actually moved.
 ### Added
 
 - **blob-management: first stable release.** `Dignite.Abp.BlobManagement.*`, `Dignite.Abp.BlobStoring.BlobManagement`
-  go to NuGet.org and `@dignite/ng.blob-management` to npm, from this version on with every other module's packages.
-  Until now only pre-releases (`10.7.7-preview.N`, on GitHub Packages) carried them, and `10.7.7` left them out. The
-  release workflow packs, smoke-tests and publishes them on every channel; the packages are no longer opt-in
-  (`-p:PackBlobManagement` is gone). See [Blob Management](docs/en/blob-management/index.md). A project that installed a
-  pre-release from GitHub Packages moves to the stable ID: NuGet needs no change of ID, and the npm package
-  `@dignite-projects/ng.blob-management` becomes `@dignite/ng.blob-management`.
+  go to NuGet.org from this version on with every other module's packages. Until now only pre-releases
+  (`10.7.7-preview.N`, on GitHub Packages) carried them, and `10.7.7` left them out. The release workflow packs and
+  smoke-tests them on every channel; the packages are no longer opt-in (`-p:PackBlobManagement` is gone).
+  `@dignite/ng.blob-management` is packed and checked but not yet published to npm - it needs its first publish and a
+  Trusted Publisher on npmjs.com - so until it is, the Angular package stays on GitHub Packages as
+  `@dignite-projects/ng.blob-management` with the pre-releases. See [Blob Management](docs/en/blob-management/index.md). NuGet IDs are the same as in the
+  pre-releases.
 
 ## [10.7.7] - 2026-11-30
 

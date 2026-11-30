@@ -4,7 +4,7 @@
 #
 # Only stable releases are public. A stable version on a v* tag goes to NuGet.org through Trusted
 # Publishing (GitHub OIDC -> short-lived API key) and to npm through npm Trusted Publishing (OIDC)
-# too - no long-lived NPM_TOKEN secret - under the `latest` dist-tag. Each of the four npm packages
+# too - no long-lived NPM_TOKEN secret - under the `latest` dist-tag. Each of the three published npm packages
 # has its own Trusted Publisher configured on npmjs.com, scoped to this repo and this workflow file.
 #
 # Pre-releases (-rc.N, -preview.N), tagged or dispatched, go to GitHub Packages only, for this org's
@@ -457,10 +457,6 @@ jobs:
             --tag latest \
             --provenance
           npm publish ./artifacts/npm/flex-fields-ckeditor/*.tgz \
-            --access public \
-            --tag latest \
-            --provenance
-          npm publish ./artifacts/npm/blob-management/*.tgz \
             --access public \
             --tag latest \
             --provenance
