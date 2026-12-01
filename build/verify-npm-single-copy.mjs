@@ -69,23 +69,12 @@ if (mode !== 'packed' && mode !== 'published') {
 }
 
 /** Every package this repository publishes, including the one that depends on a sibling. */
-const allPackages = [
+const packages = [
   '@dignite/ng.notification-center',
   '@dignite/ng.flex-fields',
   '@dignite/ng.flex-fields-ckeditor',
   '@dignite/ng.blob-management',
 ];
-
-/**
- * Packed but not on npmjs yet: `@dignite/ng.blob-management` needs its first publish and a Trusted
- * Publisher on npmjs.com before the release workflow can publish it, so 10.7.8 ships its NuGet packages only.
- * The packed check still covers it; the published check cannot resolve what is not there. Delete this
- * list when the package is published.
- */
-const notOnNpmjsYet = ['@dignite/ng.blob-management'];
-
-const packages =
-  mode === 'published' ? allPackages.filter(name => !notOnNpmjsYet.includes(name)) : allPackages;
 
 const tempRoot = mkdtempSync(join(tmpdir(), 'dignite-npm-single-copy-'));
 
