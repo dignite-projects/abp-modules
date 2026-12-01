@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to the packages released from this repository — the `blob-storing/`,
-`notifications/` and `flex-fields/` modules, and the `aspnetcore-mcp/` and `openiddict/` trees — are documented in
+`notifications/`, `flex-fields/` and `blob-management/` modules, and the `aspnetcore-mcp/` and `openiddict/` trees — are documented in
 this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
@@ -15,6 +15,19 @@ packages are still republished at that version with unchanged content. Entries a
 so it stays clear which part of the repository actually moved.
 
 ## [Unreleased]
+
+## [10.7.8] - 2026-11-30
+
+### Added
+
+- **blob-management: first stable release.** `Dignite.Abp.BlobManagement.*`, `Dignite.Abp.BlobStoring.BlobManagement`
+  go to NuGet.org from this version on with every other module's packages. Until now only pre-releases
+  (`10.7.7-preview.N`, on GitHub Packages) carried them, and `10.7.7` left them out. The release workflow packs and
+  smoke-tests them on every channel; the packages are no longer opt-in (`-p:PackBlobManagement` is gone).
+  `@dignite/ng.blob-management` is packed and checked but not yet published to npm - it needs its first publish and a
+  Trusted Publisher on npmjs.com - so until it is, the Angular package stays on GitHub Packages as
+  `@dignite-projects/ng.blob-management` with the pre-releases. See [Blob Management](docs/en/blob-management/index.md). NuGet IDs are the same as in the
+  pre-releases.
 
 ## [10.7.7] - 2026-11-30
 
