@@ -88,9 +88,8 @@ where it says so at their tops.
 - The texts are in 25 cultures; the user documentation is in `docs/en/blob-management/`.
 
 Released with the repository's lockstep version from `10.7.8` (2026-11-30, owner decision): its NuGet packages go to
-NuGet.org like every other module's (`release.yml`). `@dignite/ng.blob-management` is packed and checked but not yet on
-npmjs (first publish and a Trusted Publisher come first; then add it to the npm publish step and drop
-`notOnNpmjsYet` in `verify-npm-single-copy.mjs`). Before that only pre-releases carried it (`-p:PackBlobManagement`, 2026-11-19, removed).
+NuGet.org and `@dignite/ng.blob-management` to npmjs like every other module's (`release.yml`; `10.7.8`'s npm package was
+published by hand, as a package must exist before its Trusted Publisher can be set up). Before that only pre-releases carried it (`-p:PackBlobManagement`, 2026-11-19, removed).
 
 ## Structure
 
@@ -216,7 +215,7 @@ imports the root one, so the lockstep `<Version>` applies.
     it lives minutes); an application that needs them has ABP's File Management. Neither is a file UI
     for end users - the management page reads - nor tools for an AI assistant: a business system contributes its own
     MCP tools, which know the record a file belongs to, and calls the file service from them.
-11. **Names are contracts once published** (NuGet packages stable since `10.7.8`): the package IDs, `@dignite/ng.blob-management`, the
+11. **Names are contracts once published** (stable since `10.7.8`): the package IDs, `@dignite/ng.blob-management`, the
     permission and feature group `BlobManagement`, the permission names, the remote service name, `api/blob-management`, `integration-api/blob-management`,
     `/blobs` (the public read prefix, `BlobManagementPublicUrl.RoutePrefix`), the `Blob` table prefix and the
     `BlobManagement` connection string name, the Data Protection purposes of tickets and links, and the class a

@@ -63,9 +63,9 @@ role holds permissions of several services in an ABP microservice solution.
   smoke test back to `release.yml`, wire `@dignite/ng.drive` into the npm publish step (it needs a Trusted Publisher on
   npmjs.com first and a place in `verify-npm-single-copy.mjs`), and check the names again.
   **Done 2026-11-30** (`10.7.8`, as Blob Management): the property group and both `-p:PackBlobManagement` opt-ins are
-  gone and the module's smoke tests and Angular steps run on every channel. `@dignite/ng.blob-management` is packed and
-  in `verify-npm-single-copy.mjs`'s packed check, but not yet in the npm publish step: it needs its first publish and a
-  Trusted Publisher on npmjs.com first (`notOnNpmjsYet` in that script).
+  gone, the module's smoke tests and Angular steps run on every channel, and `@dignite/ng.blob-management` is in the npm
+  publish step and in `verify-npm-single-copy.mjs` (its `10.7.8` was published by hand: a package must exist before its
+  Trusted Publisher can be set up).
 - **The blob API authorizes clients with an allowed-client list on each system container's configuration**, decided
   2026-11-10. It needs no permission data on the blob path, so a Drive running as its own service needs neither the
   OpenIddict tables nor shared grant tables for it. Rules that come with it:
